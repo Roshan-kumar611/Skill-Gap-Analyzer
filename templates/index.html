@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Skill Gap Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Skill Gap Analyzer</h1>
+    <form method="POST">
+      <label for="skills">Enter Your Skills (comma separated):</label><br>
+      <input type="text" id="skills" name="skills" placeholder="e.g., Python, SQL"><br><br>
+
+      <label for="job_role">Select Job Role:</label><br>
+      <select name="job_role" id="job_role">
+        {% for role in job_roles %}
+          <option value="{{ role }}">{{ role }}</option>
+        {% endfor %}
+      </select><br><br>
+
+      <button type="submit">Analyze</button>
+    </form>
+
+    {% if results %}
+  <div class="results">
+    <h2>Results for {{ results.job_role }}</h2>
+    <p><b>Your Skills:</b> {{ results.user_skills }}</p>
+    <p><b>Required Skills:</b> {{ results.required_skills }}</p>
+
+    <p><b>Matched Skills:</b>
+      {% if results.matched_skills %}
+        {{ results.matched_skills }}
+      {% else %}
+        None
+      {% endif %}
+    </p>
+
+    <p><b>Missing Skills:</b>
+      {% if results.missing_skills %}
+        {{ results.missing_skills }}
+      {% else %}
+        ✅ You already have all the required skills!
+      {% endif %}
+    </p>
+
+    {% if results.missing_skills %}
+      <h3>Recommended Learning Resources:</h3>
+      <ul>
+        {% for skill in results.missing_skills %}
+          <li>{{ skill }} → <a href="https://www.google.com/search?q=learn+{{ skill | urlencode }}" target="_blank">Learn {{ skill }}</a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endif %}
+
+  </div>
+</body>
+</html>
